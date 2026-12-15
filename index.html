@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAILYWEAR | Curated Archive & Virtual Try-On</title>
+  <style>
+    :root { --bg: #ffffff; --card: #f8f8f8; --text: #111111; --muted: #666666; --border: #e5e5e5; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    header { padding: 32px 20px 22px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); z-index: 10; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: 4px; font-weight: 800; }
+    .tagline { color: var(--muted); font-size: 13px; margin: 8px 0 18px; }
+    .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; }
+    .filter-btn, .curr-btn { background: none; border: 1px solid var(--border); padding: 7px 14px; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+    .filter-btn.active, .filter-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+    .curr-btn { font-weight: 700; border-color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; max-width: 1140px; margin: 34px auto; padding: 0 20px; }
+    .card { border: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; position: relative; }
+    .badge { position: absolute; top: 12px; left: 12px; background: #111; color: #fff; font-size: 10px; padding: 4px 8px; letter-spacing: 1px; text-transform: uppercase; z-index: 2; }
+    .badge.sold { background: #b91c1c; }
+    .card img { width: 100%; height: 310px; object-fit: contain; background: var(--card); padding: 10px; cursor: pointer; }
+    .info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
+    .brand { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 4px; }
+    .title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .specs { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .price { font-size: 16px; font-weight: 700; margin-top: auto; margin-bottom: 12px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .btn { text-align: center; padding: 9px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; text-decoration: none; font-weight: 600; border: 1px solid var(--text); cursor: pointer; }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--text); }
+    .btn-try { background: #f3f4f6; color: var(--text); border-color: #ccc; }
+    .btn.disabled { background: #eee; border-color: #ddd; color: #999; pointer-events: none; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #fff; max-width: 520px; width: 100%; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto; }
+    .close { position: absolute; top: 12px; right: 16px; font-size: 24px; cursor: pointer; border: none; background: none; }
+    .modal-box img { width: 100%; max-height: 340px; object-fit: contain; background: #f8f8f8; margin-bottom: 14px; }
+    .canvas-wrap { position: relative; width: 100%; background: #f0f0f0; border: 1px dashed #bbb; display: flex; justify-content: center; align-items: center; margin: 12px 0; overflow: hidden; touch-action: none; }
+    canvas { max-width: 100%; height: auto; cursor: grab; display: block; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-bottom: 12px; }
+    .controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+    .upload-label { display: block; text-align: center; padding: 10px; background: #111; color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; margin-bottom: 8px; }
+    footer { text-align: center; padding: 36px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAILYWEAR</h1>
+    <div class="tagline">Curated Archive • Virtual Fitting Room • Worldwide Shipping</div>
+    <div class="bar">
+      <button class="filter-btn active" onclick="filterItems('all', this)">All</button>
+      <button class="filter-btn" onclick="filterItems('jackets', this)">Jackets</button>
+      <button class="filter-btn" onclick="filterItems('tops', this)">Tops</button>
+      <button class="filter-btn" onclick="filterItems('bottoms', this)">Bottoms</button>
+      <button class="curr-btn" id="currBtn" onclick="toggleCurrency()">Currency: MYR (RM)</button>
+    </div>
+  </header>
+
+  <main class="grid" id="storeGrid"></main>
+
+  <div class="modal" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
+    <div class="modal-box">
+      <button class="close" onclick="closeModal('itemModal')">&times;</button>
+      <img id="mImg" src="" alt="">
+      <div class="brand" id="mBrand"></div>
+      <div class="title" id="mTitle" style="font-size:18px;"></div>
+      <div class="price" id="mPrice"></div>
+      <p id="mDesc" style="font-size:13px; line-height:1.6; color:#444;"></p>
+      <a id="mBuy" class="btn btn-primary" style="display:block; margin-top:14px;" target="_blank">Inquire via WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="modal" id="tryModal" onclick="if(event.target===this) closeModal('tryModal')">
+    <div class="modal-box">
+      <button class="close" onclick="closeModal('tryModal')">&times;</button>
+      <div class="brand">Virtual Fitting Room</div>
+      <div class="title" id="tryTitle" style="margin-bottom:10px;">Try On Garment</div>
+      <label class="upload-label">
+        1. Upload Your Photo
+        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
+      </label>
+      <div class="canvas-wrap">
+        <canvas id="tryCanvas" width="380" height="460"></canvas>
+      </div>
+      <div style="font-size:11px; color:#666; text-align:center; margin-bottom:10px;">
+        Drag the garment to position it, then adjust size/angle below.
+      </div>
+      <div class="controls">
+        <label>Size / Scale
+          <input type="range" id="scaleSlider" min="0.2" max="1.8" step="0.02" value="0.65" oninput="drawCanvas()">
+        </label>
+        <label>Tilt / Rotate
+          <input type="range" id="rotateSlider" min="-45" max="45" step="1" value="0" oninput="drawCanvas()">
+        </label>
+      </div>
+      <div class="actions" style="grid-template-columns: 1fr 1fr;">
+        <button class="btn btn-secondary" onclick="downloadTryOn()">Save Look</button>
+        <a id="tryBuyBtn" class="btn btn-primary" target="_blank">Buy This Piece</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    DAILYWEAR ARCHIVE • All items 100% authentic & measured flat • Worldwide Tracked Shipping
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
