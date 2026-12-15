@@ -12,8 +12,8 @@ const items = [
     myr: 835.50,
     usd: 200,
     sold: false,
-    img: "images/item1.png",
-    desc: "."
+    img: "images/nhollywood1.png,nhollywood2.png,nhollywood3.png,nhollywood4.png,nhollywood5.png,nhollywood6.png,nhollywood7.png,",
+    desc: " Minimalist MA-1 Flight Bomber Jacket / Blouson (features a textured ribbed polyester shell, light polyester padding."
   },
   {
     brand: "Hysteric Glamour × CASBA",
