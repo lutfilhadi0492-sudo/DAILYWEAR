@@ -4,16 +4,16 @@ const PLACEHOLDER = ["https://", "placehold.co/400x500/eeeeee/999999?text=Upload
 
 const items = [
   {
-    brand: "Burberry Black Label",
-    title: "Wool M-65 Military Field Jacket",
+    brand: "N.Hollywood",
+    title: " N.HOOLYWOOD Collection Line 16SS MA-1 Blouson",
     category: "jackets",
     size: "Size M (Japan)",
-    measure: "Pit 20\" • Length 27.5\"",
-    myr: 250,
-    usd: 65,
+    measure: "Pit 20\" • Length 24.5\"",
+    myr: 835.50,
+    usd: 200,
     sold: false,
     img: "images/item1.png",
-    desc: "Authentic pre-2015 Sanyo Shokai Japan-exclusive melton wool M-65 field jacket. Engraved snap hardware and satin lining. 9/10 condition."
+    desc: "."
   },
   {
     brand: "Hysteric Glamour × CASBA",
