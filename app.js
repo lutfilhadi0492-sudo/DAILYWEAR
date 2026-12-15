@@ -12,17 +12,7 @@ const items = [
     myr: 835.50,
     usd: 200,
     sold: false,
-    images: [
-      "images/nhollywood1.png.jpg",
-      "images/nhollywood2.png.jpg",
-      "images/nhollywood3.png.jpg",
-      "images/nhollywood4.png.jpg",
-      "images/nhollywood5.png.jpg",
-      "images/nhollywood6.png.jpg",
-      "images/nhollywood7.png.jpg",
-      "images/nhollywood8.png.jpg",
-      "images/nhollywood9.png.jpg",
-      "images/nhollywood10.png
+    img: "images/nhollywood1.png.jpg",
     desc: "Minimalist MA-1 Flight Bomber Jacket / Blouson featuring a textured ribbed polyester shell and light polyester padding."
   },
   {
@@ -222,43 +212,11 @@ function getPos(e) {
   };
 }
 
-canvas.addEventListener("mousedown", function(e) {
-  const p = getPos(e);
-  isDragging = true;
-  dragOffsetX = p.x - clothX;
-  dragOffsetY = p.y - clothY;
-});
-
-canvas.addEventListener("mousemove", function(e) {
-  if (!isDragging) return;
-  const p = getPos(e);
-  clothX = p.x - dragOffsetX;
-  clothY = p.y - dragOffsetY;
-  drawCanvas();
-});
-
-window.addEventListener("mouseup", function() {
-  isDragging = false;
-});
-
-canvas.addEventListener("touchstart", function(e) {
-  const p = getPos(e);
-  isDragging = true;
-  dragOffsetX = p.x - clothX;
-  dragOffsetY = p.y - clothY;
-});
-
-canvas.addEventListener("touchmove", function(e) {
-  if (!isDragging) return;
-  e.preventDefault();
-  const p = getPos(e);
-  clothX = p.x - dragOffsetX;
-  clothY = p.y - dragOffsetY;
-  drawCanvas();
-}, { passive: false });
-
-window.addEventListener("touchend", function() {
-  isDragging = false;
-});
+canvas.addEventListener("mousedown", function(e) { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
+canvas.addEventListener("mousemove", function(e) { if (!isDragging) return; const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); });
+window.addEventListener("mouseup", function() { isDragging = false; });
+canvas.addEventListener("touchstart", function(e) { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
+canvas.addEventListener("touchmove", function(e) { if (!isDragging) return; e.preventDefault(); const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); }, { passive: false });
+window.addEventListener("touchend", function() { isDragging = false; });
 
 render();
