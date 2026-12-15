@@ -12,7 +12,7 @@ const items = [
     myr: 835.50,
     usd: 200,
     sold: false,
-    img: image: "images/nhollywood1.png.jpg" // <-- Match exact folder + double extension
+    image: "images/nhollywood1.png.jpg" // <-- Match exact folder + double extension
     desc: " Minimalist MA-1 Flight Bomber Jacket / Blouson (features a textured ribbed polyester shell, light polyester padding."
   },
   {
