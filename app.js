@@ -12,7 +12,17 @@ const items = [
     myr: 835.50,
     usd: 200,
     sold: false,
-    img: "images/nhollywood1.png.jpg",
+    images: [
+      "images/nhollywood1.png.jpg",
+      "images/nhollywood2.png.jpg",
+      "images/nhollywood3.png.jpg",
+      "images/nhollywood4.png.jpg",
+      "images/nhollywood5.png.jpg",
+      "images/nhollywood6.png.jpg",
+      "images/nhollywood7.png.jpg",
+      "images/nhollywood8.png.jpg",
+      "images/nhollywood9.png.jpg",
+      "images/nhollywood10.png
     desc: "Minimalist MA-1 Flight Bomber Jacket / Blouson featuring a textured ribbed polyester shell and light polyester padding."
   },
   {
