@@ -212,11 +212,43 @@ function getPos(e) {
   };
 }
 
-canvas.addEventListener("mousedown", function(e) { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
-canvas.addEventListener("mousemove", function(e) { if (!isDragging) return; const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); });
-window.addEventListener("mouseup", function() { isDragging = false; });
-canvas.addEventListener("touchstart", function(e) { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
-canvas.addEventListener("touchmove", function(e) { if (!isDragging) return; e.preventDefault(); const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); }, { passive: false });
-window.addEventListener("touchend", function() { isDragging = false; });
+canvas.addEventListener("mousedown", function(e) {
+  const p = getPos(e);
+  isDragging = true;
+  dragOffsetX = p.x - clothX;
+  dragOffsetY = p.y - clothY;
+});
+
+canvas.addEventListener("mousemove", function(e) {
+  if (!isDragging) return;
+  const p = getPos(e);
+  clothX = p.x - dragOffsetX;
+  clothY = p.y - dragOffsetY;
+  drawCanvas();
+});
+
+window.addEventListener("mouseup", function() {
+  isDragging = false;
+});
+
+canvas.addEventListener("touchstart", function(e) {
+  const p = getPos(e);
+  isDragging = true;
+  dragOffsetX = p.x - clothX;
+  dragOffsetY = p.y - clothY;
+});
+
+canvas.addEventListener("touchmove", function(e) {
+  if (!isDragging) return;
+  e.preventDefault();
+  const p = getPos(e);
+  clothX = p.x - dragOffsetX;
+  clothY = p.y - dragOffsetY;
+  drawCanvas();
+}, { passive: false });
+
+window.addEventListener("touchend", function() {
+  isDragging = false;
+});
 
 render();
