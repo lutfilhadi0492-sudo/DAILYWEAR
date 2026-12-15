@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "60123456789";
+const WHATSAPP_NUMBER = "60186670610";
 const WA_BASE = ["https://", "wa.me/"].join("");
 const PLACEHOLDER = ["https://", "placehold.co/400x500/eeeeee/999999?text=Upload+Photo"].join("");
 
