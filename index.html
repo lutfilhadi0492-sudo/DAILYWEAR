@@ -107,3 +107,135 @@
   <script src="app.js"></script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAILYWEAR | Curated Archive Marketplace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-top">
+      <a class="logo" onclick="resetAll()">DAILYWEAR</a>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search designer, item, era..." oninput="render()">
+      </div>
+      <div class="nav-right">
+        <button class="curr-btn" id="currBtn" onclick="toggleCurrency()">Currency: MYR (RM)</button>
+      </div>
+    </div>
+    <nav class="cat-bar">
+      <div class="cat-inner">
+        <button class="cat-tab active" onclick="setCategory('all', this)">All Archive</button>
+        <button class="cat-tab" onclick="setCategory('jackets', this)">Outerwear</button>
+        <button class="cat-tab" onclick="setCategory('tops', this)">Tops</button>
+        <button class="cat-tab" onclick="setCategory('bottoms', this)">Bottoms</button>
+        <button class="cat-tab" onclick="setCategory('accessories', this)">Accessories</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar" id="filterSidebar">
+      <div class="filter-group">
+        <div class="filter-title">Designer</div>
+        <div id="brandFilters"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Size</div>
+        <label class="filter-option"><input type="checkbox" value="S" onchange="render()"> Small (S)</label>
+        <label class="filter-option"><input type="checkbox" value="M" onchange="render()"> Medium (M)</label>
+        <label class="filter-option"><input type="checkbox" value="L" onchange="render()"> Large (L)</label>
+        <label class="filter-option"><input type="checkbox" value="XL" onchange="render()"> Extra Large (XL)</label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Availability</div>
+        <label class="filter-option"><input type="checkbox" id="onlyAvailable" onchange="render()"> Available Only</label>
+      </div>
+      <button class="clear-filters" onclick="resetAll()">Reset All Filters</button>
+    </aside>
+
+    <main>
+      <div class="feed-header">
+        <button class="mobile-filter-btn" onclick="document.getElementById('filterSidebar').classList.toggle('open')">Filters</button>
+        <div class="results-count" id="resultsCount">0 Listings</div>
+        <select class="sort-select" id="sortSelect" onchange="render()">
+          <option value="newest">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+      <div class="grid" id="storeGrid"></div>
+    </main>
+  </div>
+  <div class="modal" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
+    <div class="listing-modal-box">
+      <button class="close-btn" onclick="closeModal('itemModal')">&times;</button>
+      <div class="gallery-col">
+        <div class="main-photo-wrap">
+          <button class="gal-arrow gal-prev" id="prevArrow" onclick="changePhoto(-1)">&#8592;</button>
+          <img id="mImg" src="" alt="">
+          <button class="gal-arrow gal-next" id="nextArrow" onclick="changePhoto(1)">&#8594;</button>
+        </div>
+        <div class="thumb-strip" id="thumbStrip"></div>
+      </div>
+      <div class="details-col">
+        <div class="d-brand" id="mBrand"></div>
+        <div class="d-title" id="mTitle"></div>
+        <div class="d-price" id="mPrice"></div>
+        <div class="d-meta-table">
+          <div class="d-label">Size</div><div class="d-val" id="mSize"></div>
+          <div class="d-label">Measurements</div><div class="d-val" id="mMeasure"></div>
+          <div class="d-label">Condition</div><div class="d-val" id="mCondition">Gently Used (8.5/10)</div>
+          <div class="d-label">Shipping</div><div class="d-val">Tracked Worldwide from Malaysia</div>
+        </div>
+        <div class="cta-stack">
+          <a id="mBuy" class="btn btn-black" target="_blank">Purchase via WhatsApp</a>
+          <a id="mOffer" class="btn btn-outline" target="_blank">Make an Offer</a>
+          <button class="btn btn-try" onclick="openTryOnFromModal()">Virtual Try-On</button>
+        </div>
+        <div class="d-desc-title">Seller Description</div>
+        <p class="d-desc" id="mDesc"></p>
+        <div class="seller-card">
+          <strong>DAILYWEAR ARCHIVE &bull; Verified Curated Seller</strong>
+          100% Authentic Guaranteed &bull; Measured Flat &bull; Fast Dispatch from Malaysia
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="tryModal" onclick="if(event.target===this) closeModal('tryModal')">
+    <div class="try-modal-box">
+      <button class="close-btn" onclick="closeModal('tryModal')">&times;</button>
+      <div class="d-brand">Virtual Fitting Room</div>
+      <div class="d-title" id="tryTitle" style="margin-bottom:10px;">Try On Garment</div>
+      <label class="upload-label">
+        1. Upload Your Photo
+        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
+      </label>
+      <div class="canvas-wrap"><canvas id="tryCanvas" width="380" height="460"></canvas></div>
+      <div style="font-size:11px; color:#666; text-align:center; margin-bottom:10px;">
+        Drag the garment to position it, then adjust size/angle below.
+      </div>
+      <div class="controls">
+        <label>Size / Scale <input type="range" id="scaleSlider" min="0.2" max="1.8" step="0.02" value="0.65" oninput="drawCanvas()"></label>
+        <label>Tilt / Rotate <input type="range" id="rotateSlider" min="-45" max="45" step="1" value="0" oninput="drawCanvas()"></label>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-outline" onclick="downloadTryOn()">Save Look</button>
+        <a id="tryBuyBtn" class="btn btn-black" target="_blank">Buy This Piece</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    DAILYWEAR ARCHIVE &bull; Curated Japanese &amp; Designer Menswear &bull; Ships Worldwide from Malaysia
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
