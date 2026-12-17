@@ -86,7 +86,7 @@
         <div class="cta-stack">
           <a id="mBuy" class="btn btn-black" target="_blank">Purchase via WhatsApp</a>
           <a id="mOffer" class="btn btn-outline" target="_blank">Make an Offer</a>
-          <button class="btn btn-try" onclick="openTryOnFromModal()">Virtual Try-On</button>
+         
         </div>
         <div class="d-desc-title">Seller Description</div>
         <p class="d-desc" id="mDesc"></p>
@@ -97,29 +97,6 @@
       </div>
     </div>
   </div>
-
-  <div class="modal" id="tryModal" onclick="if(event.target===this) closeModal('tryModal')">
-    <div class="try-modal-box">
-      <button class="close-btn" onclick="closeModal('tryModal')">&times;</button>
-      <div class="d-brand">Virtual Fitting Room</div>
-      <div class="d-title" id="tryTitle" style="margin-bottom:10px;">Try On Garment</div>
-      <label class="upload-label">
-        1. Upload Your Photo
-        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
-      </label>
-      <div class="canvas-wrap"><canvas id="tryCanvas" width="380" height="460"></canvas></div>
-      <div style="font-size:11px; color:#666; text-align:center; margin-bottom:10px;">
-        Drag the garment to position it, then adjust size/angle below.
-      </div>
-      <div class="controls">
-        <label>Size / Scale <input type="range" id="scaleSlider" min="0.2" max="1.8" step="0.02" value="0.65" oninput="drawCanvas()"></label>
-        <label>Tilt / Rotate <input type="range" id="rotateSlider" min="-45" max="45" step="1" value="0" oninput="drawCanvas()"></label>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn btn-outline" onclick="downloadTryOn()">Save Look</button>
-        <a id="tryBuyBtn" class="btn btn-black" target="_blank">Buy This Piece</a>
-      </div>
-    </div>
   </div>
 
   <footer>
