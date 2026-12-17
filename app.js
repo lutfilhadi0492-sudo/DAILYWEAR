@@ -194,4 +194,60 @@ function openModal(idx) {
 }
 
 function closeModal(id) { document.getElementById(id).style.display = "none"; }
+/* VIRTUAL TRY-ON ENGINE */
+const canvas = document.getElementById("tryCanvas");
+const ctx = canvas.getContext("2d");
+let userImg = null, clothImg = new Image(), clothX = 190, clothY = 210, isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
+
+function openTryOnFromModal() { closeModal("itemModal"); openTryOn(activeIdx); }
+
+function openTryOn(idx) {
+  const item = items[idx];
+  document.getElementById("tryTitle").innerText = `${item.brand} — ${item.title}`;
+  document.getElementById("tryBuyBtn").href = makeWaUrl(`Hi DAILYWEAR, I tried on ${item.brand} - ${item.title} and want to buy it!`);
+  document.getElementById("scaleSlider").value = 0.65;
+  document.getElementById("rotateSlider").value = 0;
+  clothX = 190; clothY = 210;
+  clothImg = new Image(); clothImg.crossOrigin = "anonymous"; clothImg.onload = drawCanvas; clothImg.src = item.images[0];
+  document.getElementById("tryModal").style.display = "flex";
+  drawCanvas();
+}
+
+function loadUserPhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { userImg = new Image(); userImg.onload = drawCanvas; userImg.src = ev.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (userImg) {
+    const r = Math.min(canvas.width / userImg.width, canvas.height / userImg.height);
+    const w = userImg.width * r, h = userImg.height * r;
+    ctx.drawImage(userImg, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  } else {
+    ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#6b7280"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Upload your photo above to preview fit", canvas.width / 2, 42);
+  }
+  if (clothImg && clothImg.complete && clothImg.naturalWidth > 0) {
+    const s = parseFloat(document.getElementById("scaleSlider").value);
+    const a = parseFloat(document.getElementById("rotateSlider").value) * Math.PI / 180;
+    const w = 260 * s, h = (clothImg.naturalHeight / clothImg.naturalWidth) * w;
+    ctx.save(); ctx.translate(clothX, clothY); ctx.rotate(a); ctx.drawImage(clothImg, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+}
+
+function downloadTryOn() { const l = document.createElement("a"); l.download = "dailywear-tryon.png"; l.href = canvas.toDataURL(); l.click(); }
+function getPos(e) { const r = canvas.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) }; }
+canvas.addEventListener("mousedown", e => { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
+canvas.addEventListener("mousemove", e => { if (!isDragging) return; const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); });
+window.addEventListener("mouseup", () => { isDragging = false; });
+canvas.addEventListener("touchstart", e => { const p = getPos(e); isDragging = true; dragOffsetX = p.x - clothX; dragOffsetY = p.y - clothY; });
+canvas.addEventListener("touchmove", e => { if (!isDragging) return; const p = getPos(e); clothX = p.x - dragOffsetX; clothY = p.y - dragOffsetY; drawCanvas(); });
+window.addEventListener("touchend", () => { isDragging = false; });
+
+initBrandFilters();
+render();
 
