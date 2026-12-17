@@ -1,0 +1,17 @@
+{
+  "products": [
+    {
+      "title": "Sample Vintage Jacket",
+      "designer": "Archive Brand",
+      "category": "Outerwear",
+      "size": "M",
+      "price_myr": 250,
+      "condition": "9/10",
+      "measurements": "Pit-to-pit: 21 in | Length: 26 in",
+      "description": "Clean vintage piece in great condition.",
+      "images": [
+        "images/sample.jpg"
+      ]
+    }
+  ]
+}
