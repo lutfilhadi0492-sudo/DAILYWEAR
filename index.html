@@ -1,241 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAILYWEAR | Curated Archive & Virtual Try-On</title>
-  <style>
-    :root { --bg: #ffffff; --card: #f8f8f8; --text: #111111; --muted: #666666; --border: #e5e5e5; }
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; margin: 0; background: var(--bg); color: var(--text); }
-    header { padding: 32px 20px 22px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); z-index: 10; }
-    h1 { margin: 0; font-size: 26px; letter-spacing: 4px; font-weight: 800; }
-    .tagline { color: var(--muted); font-size: 13px; margin: 8px 0 18px; }
-    .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; }
-    .filter-btn, .curr-btn { background: none; border: 1px solid var(--border); padding: 7px 14px; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
-    .filter-btn.active, .filter-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
-    .curr-btn { font-weight: 700; border-color: var(--text); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; max-width: 1140px; margin: 34px auto; padding: 0 20px; }
-    .card { border: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; position: relative; }
-    .badge { position: absolute; top: 12px; left: 12px; background: #111; color: #fff; font-size: 10px; padding: 4px 8px; letter-spacing: 1px; text-transform: uppercase; z-index: 2; }
-    .badge.sold { background: #b91c1c; }
-    .card img { width: 100%; height: 310px; object-fit: contain; background: var(--card); padding: 10px; cursor: pointer; }
-    .info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
-    .brand { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 4px; }
-    .title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-    .specs { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .price { font-size: 16px; font-weight: 700; margin-top: auto; margin-bottom: 12px; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .btn { text-align: center; padding: 9px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; text-decoration: none; font-weight: 600; border: 1px solid var(--text); cursor: pointer; }
-    .btn-primary { background: var(--text); color: #fff; }
-    .btn-secondary { background: #fff; color: var(--text); }
-    .btn-try { background: #f3f4f6; color: var(--text); border-color: #ccc; }
-    .btn.disabled { background: #eee; border-color: #ddd; color: #999; pointer-events: none; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { background: #fff; max-width: 520px; width: 100%; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto; }
-    .close { position: absolute; top: 12px; right: 16px; font-size: 24px; cursor: pointer; border: none; background: none; }
-    .modal-box img { width: 100%; max-height: 340px; object-fit: contain; background: #f8f8f8; margin-bottom: 14px; }
-    .canvas-wrap { position: relative; width: 100%; background: #f0f0f0; border: 1px dashed #bbb; display: flex; justify-content: center; align-items: center; margin: 12px 0; overflow: hidden; touch-action: none; }
-    canvas { max-width: 100%; height: auto; cursor: grab; display: block; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-bottom: 12px; }
-    .controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-    .upload-label { display: block; text-align: center; padding: 10px; background: #111; color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; margin-bottom: 8px; }
-    footer { text-align: center; padding: 36px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Store | Vintage & Streetwear</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <header>
-    <h1>DAILYWEAR</h1>
-    <div class="tagline">Curated Archive • Virtual Fitting Room • Worldwide Shipping</div>
-    <div class="bar">
-      <button class="filter-btn active" onclick="filterItems('all', this)">All</button>
-      <button class="filter-btn" onclick="filterItems('jackets', this)">Jackets</button>
-      <button class="filter-btn" onclick="filterItems('tops', this)">Tops</button>
-      <button class="filter-btn" onclick="filterItems('bottoms', this)">Bottoms</button>
-      <button class="curr-btn" id="currBtn" onclick="toggleCurrency()">Currency: MYR (RM)</button>
-    </div>
-  </header>
-
-  <main class="grid" id="storeGrid"></main>
-
-  <div class="modal" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
-    <div class="modal-box">
-      <button class="close" onclick="closeModal('itemModal')">&times;</button>
-      <img id="mImg" src="" alt="">
-      <div class="brand" id="mBrand"></div>
-      <div class="title" id="mTitle" style="font-size:18px;"></div>
-      <div class="price" id="mPrice"></div>
-      <p id="mDesc" style="font-size:13px; line-height:1.6; color:#444;"></p>
-      <a id="mBuy" class="btn btn-primary" style="display:block; margin-top:14px;" target="_blank">Inquire via WhatsApp</a>
-    </div>
-  </div>
-
-  <div class="modal" id="tryModal" onclick="if(event.target===this) closeModal('tryModal')">
-    <div class="modal-box">
-      <button class="close" onclick="closeModal('tryModal')">&times;</button>
-      <div class="brand">Virtual Fitting Room</div>
-      <div class="title" id="tryTitle" style="margin-bottom:10px;">Try On Garment</div>
-      <label class="upload-label">
-        1. Upload Your Photo
-        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
-      </label>
-      <div class="canvas-wrap">
-        <canvas id="tryCanvas" width="380" height="460"></canvas>
-      </div>
-      <div style="font-size:11px; color:#666; text-align:center; margin-bottom:10px;">
-        Drag the garment to position it, then adjust size/angle below.
-      </div>
-      <div class="controls">
-        <label>Size / Scale
-          <input type="range" id="scaleSlider" min="0.2" max="1.8" step="0.02" value="0.65" oninput="drawCanvas()">
-        </label>
-        <label>Tilt / Rotate
-          <input type="range" id="rotateSlider" min="-45" max="45" step="1" value="0" oninput="drawCanvas()">
-        </label>
-      </div>
-      <div class="actions" style="grid-template-columns: 1fr 1fr;">
-        <button class="btn btn-secondary" onclick="downloadTryOn()">Save Look</button>
-        <a id="tryBuyBtn" class="btn btn-primary" target="_blank">Buy This Piece</a>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    DAILYWEAR ARCHIVE • All items 100% authentic & measured flat • Worldwide Tracked Shipping
-  </footer>
-
-  <script src="app.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAILYWEAR | Curated Archive Marketplace</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="navbar">
-    <div class="nav-top">
-      <a class="logo" onclick="resetAll()">DAILYWEAR</a>
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search designer, item, era..." oninput="render()">
-      </div>
-      <div class="nav-right">
-        <button class="curr-btn" id="currBtn" onclick="toggleCurrency()">Currency: MYR (RM)</button>
-      </div>
-    </div>
-    <nav class="cat-bar">
-      <div class="cat-inner">
-        <button class="cat-tab active" onclick="setCategory('all', this)">All Archive</button>
-        <button class="cat-tab" onclick="setCategory('jackets', this)">Outerwear</button>
-        <button class="cat-tab" onclick="setCategory('tops', this)">Tops</button>
-        <button class="cat-tab" onclick="setCategory('bottoms', this)">Bottoms</button>
-        <button class="cat-tab" onclick="setCategory('accessories', this)">Accessories</button>
-      </div>
-    </nav>
-  </header>
-
   <div class="container">
-    <aside class="sidebar" id="filterSidebar">
-      <div class="filter-group">
-        <div class="filter-title">Designer</div>
-        <div id="brandFilters"></div>
+    <header>
+      <div class="brand-badge">DROP 01 • AVAILABLE NOW</div>
+      <h1 id="store-name">YOUR BRAND NAME</h1>
+      <p class="bio">Curated vintage, military heritage & streetwear. Tap any item to order directly via WhatsApp.</p>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-category="all">All</button>
+        <button class="filter-btn" data-category="Jackets">Jackets</button>
+        <button class="filter-btn" data-category="Tops">Tops</button>
+        <button class="filter-btn" data-category="Bottoms">Bottoms</button>
       </div>
-      <div class="filter-group">
-        <div class="filter-title">Size</div>
-        <label class="filter-option"><input type="checkbox" value="S" onchange="render()"> Small (S)</label>
-        <label class="filter-option"><input type="checkbox" value="M" onchange="render()"> Medium (M)</label>
-        <label class="filter-option"><input type="checkbox" value="L" onchange="render()"> Large (L)</label>
-        <label class="filter-option"><input type="checkbox" value="XL" onchange="render()"> Extra Large (XL)</label>
-      </div>
-      <div class="filter-group">
-        <div class="filter-title">Availability</div>
-        <label class="filter-option"><input type="checkbox" id="onlyAvailable" onchange="render()"> Available Only</label>
-      </div>
-      <button class="clear-filters" onclick="resetAll()">Reset All Filters</button>
-    </aside>
+    </header>
 
-    <main>
-      <div class="feed-header">
-        <button class="mobile-filter-btn" onclick="document.getElementById('filterSidebar').classList.toggle('open')">Filters</button>
-        <div class="results-count" id="resultsCount">0 Listings</div>
-        <select class="sort-select" id="sortSelect" onchange="render()">
-          <option value="newest">Sort: Default</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-        </select>
-      </div>
-      <div class="grid" id="storeGrid"></div>
-    </main>
-  </div>
-  <div class="modal" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
-    <div class="listing-modal-box">
-      <button class="close-btn" onclick="closeModal('itemModal')">&times;</button>
-      <div class="gallery-col">
-        <div class="main-photo-wrap">
-          <button class="gal-arrow gal-prev" id="prevArrow" onclick="changePhoto(-1)">&#8592;</button>
-          <img id="mImg" src="" alt="">
-          <button class="gal-arrow gal-next" id="nextArrow" onclick="changePhoto(1)">&#8594;</button>
-        </div>
-        <div class="thumb-strip" id="thumbStrip"></div>
-      </div>
-      <div class="details-col">
-        <div class="d-brand" id="mBrand"></div>
-        <div class="d-title" id="mTitle"></div>
-        <div class="d-price" id="mPrice"></div>
-        <div class="d-meta-table">
-          <div class="d-label">Size</div><div class="d-val" id="mSize"></div>
-          <div class="d-label">Measurements</div><div class="d-val" id="mMeasure"></div>
-          <div class="d-label">Condition</div><div class="d-val" id="mCondition">Gently Used (8.5/10)</div>
-          <div class="d-label">Shipping</div><div class="d-val">Tracked Worldwide from Malaysia</div>
-        </div>
-        <div class="cta-stack">
-          <a id="mBuy" class="btn btn-black" target="_blank">Purchase via WhatsApp</a>
-          <a id="mOffer" class="btn btn-outline" target="_blank">Make an Offer</a>
-          <button class="btn btn-try" onclick="openTryOnFromModal()">Virtual Try-On</button>
-        </div>
-        <div class="d-desc-title">Seller Description</div>
-        <p class="d-desc" id="mDesc"></p>
-        <div class="seller-card">
-          <strong>DAILYWEAR ARCHIVE &bull; Verified Curated Seller</strong>
-          100% Authentic Guaranteed &bull; Measured Flat &bull; Fast Dispatch from Malaysia
-        </div>
-      </div>
-    </div>
+    <!-- Products load automatically from script.js -->
+    <main id="product-grid" class="product-grid"></main>
+
+    <footer>
+      <p>Fast shipping • DM on WhatsApp for measurements</p>
+      <p class="copyright">© <span id="year"></span> <span id="footer-brand">Your Brand Name</span></p>
+    </footer>
   </div>
 
-  <div class="modal" id="tryModal" onclick="if(event.target===this) closeModal('tryModal')">
-    <div class="try-modal-box">
-      <button class="close-btn" onclick="closeModal('tryModal')">&times;</button>
-      <div class="d-brand">Virtual Fitting Room</div>
-      <div class="d-title" id="tryTitle" style="margin-bottom:10px;">Try On Garment</div>
-      <label class="upload-label">
-        1. Upload Your Photo
-        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
-      </label>
-      <div class="canvas-wrap"><canvas id="tryCanvas" width="380" height="460"></canvas></div>
-      <div style="font-size:11px; color:#666; text-align:center; margin-bottom:10px;">
-        Drag the garment to position it, then adjust size/angle below.
-      </div>
-      <div class="controls">
-        <label>Size / Scale <input type="range" id="scaleSlider" min="0.2" max="1.8" step="0.02" value="0.65" oninput="drawCanvas()"></label>
-        <label>Tilt / Rotate <input type="range" id="rotateSlider" min="-45" max="45" step="1" value="0" oninput="drawCanvas()"></label>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn btn-outline" onclick="downloadTryOn()">Save Look</button>
-        <a id="tryBuyBtn" class="btn btn-black" target="_blank">Buy This Piece</a>
-      </div>
-    </div>
-  </div>
+  <!-- Floating WhatsApp Button -->
+  <a id="floating-wa" href="#" target="_blank" class="floating-wa" aria-label="Chat on WhatsApp">
+    Chat on WhatsApp
+  </a>
 
-  <footer>
-    DAILYWEAR ARCHIVE &bull; Curated Japanese &amp; Designer Menswear &bull; Ships Worldwide from Malaysia
-  </footer>
-
-  <script src="app.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
-
