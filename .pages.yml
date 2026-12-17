@@ -3,22 +3,33 @@ media:
   output: images
 
 content:
-  - name: products
+  - name: inventory
     label: Store Inventory
     type: file
     path: items.json
     fields:
-      - name: products
+      - name: items
         label: Clothing Items
         type: object
         list: true
         fields:
+          - { name: brand, label: Brand / Designer, type: string }
           - { name: title, label: Item Title, type: string }
-          - { name: designer, label: Designer / Brand, type: string }
-          - { name: category, label: Category, type: string }
-          - { name: size, label: Size, type: string }
-          - { name: price_myr, label: Price (MYR), type: number }
-          - { name: condition, label: Condition (e.g. 9/10), type: string }
-          - { name: measurements, label: Measurements, type: string }
-          - { name: description, label: Description, type: text }
+          - name: category
+            label: Category
+            type: select
+            options:
+              values: [jackets, tops, bottoms, accessories]
+          - name: sizeTag
+            label: Filter Size Tag
+            type: select
+            options:
+              values: [XS, S, M, L, XL]
+          - { name: size, label: Full Size Label (e.g. Size M / Japan 38), type: string }
+          - { name: measure, label: Measurements (e.g. Pit 20" • Length 24.5"), type: string }
+          - { name: condition, label: Condition (e.g. Gently Used 9/10), type: string }
+          - { name: myr, label: Price in MYR, type: number }
+          - { name: usd, label: Price in USD, type: number }
+          - { name: sold, label: Mark as Sold, type: boolean, default: false }
           - { name: images, label: Photos, type: image, list: true }
+          - { name: desc, label: Description, type: text }
