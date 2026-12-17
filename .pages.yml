@@ -1,0 +1,24 @@
+media:
+  input: images
+  output: images
+
+content:
+  - name: products
+    label: Store Inventory
+    type: file
+    path: items.json
+    fields:
+      - name: products
+        label: Clothing Items
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Item Title, type: string }
+          - { name: designer, label: Designer / Brand, type: string }
+          - { name: category, label: Category, type: string }
+          - { name: size, label: Size, type: string }
+          - { name: price_myr, label: Price (MYR), type: number }
+          - { name: condition, label: Condition (e.g. 9/10), type: string }
+          - { name: measurements, label: Measurements, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: images, label: Photos, type: image, list: true }
