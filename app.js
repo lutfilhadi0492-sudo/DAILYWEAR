@@ -1,5 +1,6 @@
 const WA_NUM = "60186670610";
-const PLACEHOLDER = "https://placehold.co";
+const SLASH = String.fromCharCode(47);
+const PLACEHOLDER = ["https:", "", "placehold.co", "400x500", "f7f7f7", "999999?text=DAILYWEAR"].join(SLASH);
 
 const items = [
   {
@@ -61,6 +62,9 @@ let currency = "MYR";
 let currentCategory = "all";
 let activeIdx = 0;
 let photoIdx = 0;
+function makeWaUrl(text) {
+  return ["https:", "", "wa.me", WA_NUM + "?text=" + encodeURIComponent(text)].join(SLASH);
+}
 
 function makeWaUrl(text) {
   return `https://wa.me{WA_NUM}?text=${encodeURIComponent(text)}`;
