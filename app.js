@@ -3,9 +3,9 @@
 // ==========================================
 // IMPORTANT: Use country code with NO "+" and NO spaces or dashes.
 // Example for Malaysia (+60 12-345 6789): "60123456789"
-const WHATSAPP_NUMBER = "60123456789";
-const STORE_NAME = "YOUR BRAND NAME";
-const CURRENCY = "RM";
+const WHATSAPP_NUMBER = "60186670610";
+const STORE_NAME = "DAILYWEAR";
+const CURRENCY = "USD";
 
 // ==========================================
 // 2. YOUR CLOTHES INVENTORY
