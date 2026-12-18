@@ -1,21 +1,20 @@
 {
+  "id": "/DAILYWEAR/",
   "name": "DAILYWEAR Archive",
   "short_name": "DAILYWEAR",
+  "description": "Curated Japanese and designer archive menswear marketplace.",
   "start_url": "/DAILYWEAR/",
   "scope": "/DAILYWEAR/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "https://placehold.co",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "https://placehold.co",
+      "src": "images/item2.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
